@@ -140,6 +140,15 @@ void RendererSceneCull::camera_set_xr_projections(RID p_camera, TypedArray<Proje
 	}
 }
 
+void RendererSceneCull::camera_set_custom(RID p_camera, Projection p_proj) {
+	Camera *camera = camera_owner.get_or_null(p_camera);
+	ERR_FAIL_NULL(camera);
+	camera->type = Camera::CUSTOM;
+	camera->c_proj = p_proj;
+	camera->offsets.clear();
+	camera->projections.clear();
+}
+
 void RendererSceneCull::camera_set_transform(RID p_camera, const Transform3D &p_transform) {
 	Camera *camera = camera_owner.get_or_null(p_camera);
 	ERR_FAIL_NULL(camera);
@@ -2782,6 +2791,12 @@ void RendererSceneCull::render_camera(const Ref<RenderSceneBuffers> &p_render_bu
 			camera->offsets[0] = Transform3D();
 			camera->projections.resize(1);
 			camera->projections[0] = projection;
+		} break;
+		case Camera::CUSTOM: {
+			camera->offsets.resize(1);
+			camera->offsets[0] = Transform3D();
+			camera->projections.resize(1);
+			camera->projections[0] = camera->c_proj;
 		} break;
 		case Camera::XR:
 			break;
